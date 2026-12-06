@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>EasyGPC_Solution</AssemblyName>
+    <RootNamespace>GpcWorkstation</RootNamespace>
+    <Product>Easy GPC Solution</Product>
+    <AssemblyTitle>Easy GPC Solution - Open Source GPC/SEC Analysis Workstation</AssemblyTitle>
+    <Version>1.2.0</Version>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>ats.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>zh-Hans;en</SatelliteResourceLanguages>
+    <!-- single file EXE -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+  </ItemGroup>
+
+  <!-- The UI (single HTML page) and the native C++ engine are embedded in the EXE. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\GPC_TwoModule.html" LogicalName="web.index.html" />
+    <EmbeddedResource Include="..\..\help.html" LogicalName="web.help.html" />
+    <!-- demo data: extracted to web\demofiles so "载入示例工程" reads real files -->
+    <EmbeddedResource Include="..\..\demofiles\std_mix1.txt" LogicalName="web.demofiles.std_mix1.txt" />
+    <EmbeddedResource Include="..\..\demofiles\std_mix2.txt" LogicalName="web.demofiles.std_mix2.txt" />
+    <EmbeddedResource Include="..\..\demofiles\sample_1.txt" LogicalName="web.demofiles.sample_1.txt" />
+    <EmbeddedResource Include="..\..\demofiles\sample_2.txt" LogicalName="web.demofiles.sample_2.txt" />
+    <EmbeddedResource Include="..\..\demofiles\sample_3.txt" LogicalName="web.demofiles.sample_3.txt" />
+    <EmbeddedResource Include="..\..\web\wasm\gpcpp.js" LogicalName="web.web.wasm.gpcpp.js" />
+    <EmbeddedResource Include="..\..\ats_logo.png" LogicalName="web.ats_logo.png" />
+    <EmbeddedResource Include="ats.ico" LogicalName="app.ats.ico" />
+    <EmbeddedResource Include="..\..\cpp\gpcpp\build_release\gpcpp.dll" LogicalName="native.gpcpp.dll" />
+  </ItemGroup>
+
+  <!-- the native core has to exist before publishing -->
+  <Target Name="CheckNativeLibrary" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('..\..\cpp\gpcpp\build_release\gpcpp.dll')"
+           Text="gpcpp.dll not found - build the native core first: powershell -ExecutionPolicy Bypass -File ..\cpp\gpcpp\build.ps1" />
+  </Target>
+
+</Project>
