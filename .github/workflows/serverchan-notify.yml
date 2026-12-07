@@ -1,0 +1,70 @@
+name: ServerChan notify (微信推送)
+
+# 当有 Release 发布时（或手动指定 tag），通过 Server酱 推送到微信。
+# Server酱·Turbo（sct.ftqq.com）：个人微信扫码绑定即可，不需要公众号/服务号/认证。
+#
+# 需要的 Secret：
+#   SERVERCHAN_SENDKEY   在 https://sct.ftqq.com 登录后「Send Key」页面拿到（形如 sctxxxxxx）
+
+on:
+  release:
+    types: [published]          # 新 Release 发布时自动推
+  workflow_dispatch:            # 手动触发（给已有 release 补推/测试）
+    inputs:
+      tag:
+        description: '要推送的 Release tag（留空 = 最新一个）'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve release info
+        id: rel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+          EVENT_NAME: ${{ github.event.release.name }}
+          EVENT_URL: ${{ github.event.release.html_url }}
+        run: |
+          set -e
+          if [ -n "$EVENT_TAG" ]; then
+            echo "tag=$EVENT_TAG" >> "$GITHUB_OUTPUT"
+            echo "name=$EVENT_NAME" >> "$GITHUB_OUTPUT"
+            echo "url=$EVENT_URL" >> "$GITHUB_OUTPUT"
+          else
+            if [ -n "$INPUT_TAG" ]; then TAG="$INPUT_TAG"; else TAG=$(gh release view --json tagName -q .tagName); fi
+            INFO=$(gh release view "$TAG" --json name,tagName,url)
+            echo "tag=$(echo "$INFO" | jq -r .tagName)" >> "$GITHUB_OUTPUT"
+            echo "name=$(echo "$INFO" | jq -r .name)" >> "$GITHUB_OUTPUT"
+            echo "url=$(echo "$INFO" | jq -r .url)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Push to WeChat via ServerChan
+        env:
+          SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+          REL_TAG: ${{ steps.rel.outputs.tag }}
+          REL_NAME: ${{ steps.rel.outputs.name }}
+          REL_URL: ${{ steps.rel.outputs.url }}
+        run: |
+          set -e
+          if [ -z "$SENDKEY" ]; then
+            echo "::error::缺少 secret SERVERCHAN_SENDKEY（去 sct.ftqq.com 拿）"; exit 1
+          fi
+          TITLE="Easy GPC Solution $REL_TAG 发布"
+          DATE=$(date +'%Y-%m-%d %H:%M')
+          DESP="**版本**：$REL_NAME"$'\n\n'"**Tag**：\`$REL_TAG\`"$'\n\n'"**时间**：$DATE"$'\n\n'"**下载**：[点击下载]($REL_URL)"
+          RESP=$(curl -s -X POST "https://sctapi.ftqq.com/$SENDKEY.send" \
+            --data-urlencode "title=$TITLE" \
+            --data-urlencode "desp=$DESP")
+          echo "响应: $RESP"
+          CODE=$(echo "$RESP" | jq -r '.code // empty')
+          if [ "$CODE" = "0" ]; then
+            echo "✓ 微信推送成功"
+          else
+            echo "::error::推送失败：$RESP"; exit 1
+          fi
