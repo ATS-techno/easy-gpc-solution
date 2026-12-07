@@ -209,9 +209,10 @@ std::string cmdReport(const ValuePtr& req) {
     for (size_t i = 0; i < sel.size(); ++i) {
         Shape s = shapeParams(sl, sel[i], bl.a + bl.b * sel[i].tr);
         double Wb = s.w_half > 0 ? 4.0 * s.w_half / 2.3548 : 0.0;
-        double k = tM > 0 ? (sel[i].tr - tM) / tM : 0.0 / 0.0;
-        double N = Wb > 0 ? 16.0 * std::pow(sel[i].tr / Wb, 2.0) : 0.0 / 0.0;
-        double Rs = 0.0 / 0.0;
+        // NaN placeholders for "not computable" (portable: MSVC rejects 0.0/0.0)
+        double k = tM > 0 ? (sel[i].tr - tM) / tM : std::nan("");
+        double N = Wb > 0 ? 16.0 * std::pow(sel[i].tr / Wb, 2.0) : std::nan("");
+        double Rs = std::nan("");
         if (i + 1 < sel.size()) {
             Shape s2 = shapeParams(sl, sel[i + 1], bl.a + bl.b * sel[i + 1].tr);
             double Wb1 = Wb, Wb2 = s2.w_half > 0 ? 4.0 * s2.w_half / 2.3548 : 0.0;

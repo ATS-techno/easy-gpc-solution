@@ -1,0 +1,49 @@
+name: macOS build (Tauri)
+
+# Builds the Easy GPC Solution macOS app (.app + .dmg) with Tauri.
+# The native C++ core (cpp/gpcpp) is compiled by build.rs with Clang on the
+# macOS runner; the frontend is assembled from the repo's source files by
+# sync-frontend.mjs (npm run build does sync -> tauri build).
+
+on:
+  workflow_dispatch:        # manual trigger
+  push:
+    tags: ['v*']            # build + attach to Release on tag
+
+permissions:
+  contents: write           # create Release / upload assets
+
+jobs:
+  build-mac:
+    runs-on: macos-latest   # Apple Silicon (arm64); add x86_64/universal later if needed
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build app
+        working-directory: app/GpcTauri
+        run: |
+          npm install
+          npm run build
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: easy-gpc-macos
+          path: |
+            app/GpcTauri/src-tauri/target/release/bundle/dmg/*.dmg
+            app/GpcTauri/src-tauri/target/release/bundle/macos/*.app
+          if-no-files-found: error
+
+      - name: Attach .dmg to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: app/GpcTauri/src-tauri/target/release/bundle/dmg/*.dmg
