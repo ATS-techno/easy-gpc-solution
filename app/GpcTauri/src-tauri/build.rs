@@ -63,14 +63,16 @@ fn main() {
     c.flag_if_supported("-w");
     c.compile("gpcpp_sqlite");
 
-    // System libs the core needs on non-MSVC hosts.
-    #[cfg(not(target_env = "msvc"))]
-    println!("cargo:rustc-link-lib=dylib=stdc++");
+    // Link the C++ runtime that the cc-compiled core needs. macOS uses LLVM's
+    // libc++ (NOT the GNU stdc++ — linking -lstdc++ there fails with "library
+    // 'stdc++' not found"); Linux and Windows/MinGW use stdc++. MSVC brings its
+    // own C++ runtime, so nothing extra is needed there.
     #[cfg(target_os = "macos")]
-    {
-        println!("cargo:rustc-link-lib=framework=Security");
-        println!("cargo:rustc-link-lib=dylib=System");
-    }
+    println!("cargo:rustc-link-lib=c++");
+    #[cfg(all(unix, not(target_os = "macos")))]
+    println!("cargo:rustc-link-lib=stdc++");
+    #[cfg(all(windows, not(target_env = "msvc")))]
+    println!("cargo:rustc-link-lib=dylib=stdc++");
 
     println!("cargo:rerun-if-changed={}", gpcpp.join("src").display());
     println!("cargo:rerun-if-changed={}", gpcpp.join("include").display());
