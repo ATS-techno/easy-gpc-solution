@@ -138,16 +138,37 @@ Chromatogram, peak table, overlay plot, per-peak MW, distribution plot, distribu
 
 ## Data Format
 
-Plain text, two columns per line:
+Supports **ASCII plain text** exported by essentially any chromatography data system — two columns per line, `tR(min), response(AU)`:
 
 ```
 tR(min), response(AU)
 ```
 
-- Column separator: comma, tab, or space
-- Lines starting with `#` are comments, skipped during parsing
-- Extensions: `.csv` `.txt` `.tsv` `.dat`
-- If a line has three or more columns, columns 2 and 3 are used as t<sub>R</sub> and response (to accommodate some instrument export formats); with two columns, columns 1 and 2 are used
+| Rule | Description |
+|---|---|
+| Separator | comma / tab / space / semicolon, mixable |
+| Comments | lines starting with `#` are skipped |
+| Blank lines | skipped |
+| **Two columns** | columns 1 & 2 → (t<sub>R</sub>, response) |
+| **Three+ columns** | columns **2 & 3** (column 1 skipped — for systems whose first column is an index / injection number) |
+| Numbers | both values must be finite numbers, otherwise the line is dropped |
+| Extensions | `.csv` `.txt` `.tsv` `.dat` |
+
+**Example** (two columns):
+
+```
+# comment lines are skipped
+5.50, 0.839
+6.55, 0.790
+7.60, 0.742
+```
+
+**Example** (three columns with a leading index — columns 2 & 3 are used):
+
+```
+1, 5.50, 0.839
+2, 6.55, 0.790
+```
 
 ---
 
