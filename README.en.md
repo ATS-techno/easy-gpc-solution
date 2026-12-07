@@ -7,7 +7,7 @@ Open-source **Gel Permeation Chromatography (GPC) / Size Exclusion Chromatograph
 From building calibration curves from standards, to sample molecular-weight distribution calculation, overlay comparison, and report generation — all in one place.
 
 ![version](https://img.shields.io/badge/version-v1.2.0-blue)
-![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-lightgrey)
+![platform](https://img.shields.io/badge/platform-Windows%2010%2F11-lightgrey)
 ![license](https://img.shields.io/badge/license-GPL--3.0-green)
 
 ---
@@ -41,15 +41,6 @@ Installs in **per-user** mode — no administrator rights required.
 
 **Option 2 — Portable.** Copy `EasyGPC_Solution.exe` (65 MB) and run it directly; no installation needed. Requires WebView2 to be present (bundled with Windows 11 and recent Windows 10).
 
-### macOS
-
-Download a `.dmg` from the [v1.2.0 Release](https://github.com/284531733/easy-gpc-solution/releases/tag/v1.2.0) page:
-
-- `Easy.GPC.Solution_1.2.0_aarch64.dmg` — **Apple Silicon** (M1/M2/M3/M4)
-- `Easy.GPC.Solution_1.2.0_x64.dmg` — **Intel**
-
-> **Note:** the macOS build is not yet code-signed / notarized. On first launch, **right-click → Open** (or System Settings → Privacy & Security → "Open Anyway").
-
 ### Dependencies
 
 | Component | Install needed? |
@@ -59,7 +50,7 @@ Download a `.dmg` from the [v1.2.0 Release](https://github.com/284531733/easy-gp
 | UCRT / KERNEL32 | ❌ Built into Windows 10+ |
 | **WebView2 runtime** | ✅ **The only external dependency** (Windows) |
 
-System requirements: Windows 10 (1809+) / Windows 11, 64-bit; or macOS (Apple Silicon / Intel).
+System requirements: Windows 10 (1809+) / Windows 11, 64-bit.
 
 ---
 
@@ -229,7 +220,6 @@ PNG is exported at the canvas's native resolution (1160×928), independent of th
 
 - **The UI is a web page**: the entire UI is HTML/CSS/JS, rendered in WebView2 (Edge Chromium) inside the EXE window; press F12 for dev tools.
 - **Computation is native**: the algorithms and database live in the C++ core `gpcpp`; JS calls it through a message bridge (`engine` / `db` / `state` / `print` / `info`).
-- **macOS variant**: a **Tauri** host (`app/GpcTauri`, Rust + WKWebView) reuses the same HTML UI and the same C++ core, and is built for macOS via GitHub Actions. The Rust host exposes the same bridge commands through Tauri IPC.
 - **Program files live in the install directory** (Windows): the installed copy places the UI (`web\`) and native core (`bin\gpcpp.dll`) next to the EXE and reads them from there at runtime; the portable single EXE falls back to unpacking its embedded resources to `%LOCALAPPDATA%\GPCWorkstation\`.
 - **User data lives in %LOCALAPPDATA%**: the database `gpc.db`, automatic backups `backups\`, and the WebView2 profile `webview\` always live under `%LOCALAPPDATA%\GPCWorkstation\`, unaffected by upgrades / uninstalls.
 
@@ -280,21 +270,6 @@ Outputs: `dist\EasyGPC_Solution.exe` (65 MB), `dist\EasyGPC_Solution_Setup_v1.2.
 
 > ⚠️ **After changing the HTML you must re-run `app\build.ps1`** — the page is an embedded resource of the EXE; without a rebuild you keep running the old page.
 
-### macOS
-
-The macOS app is built with **Tauri** (`app/GpcTauri`) and compiled in CI on GitHub's macOS runners (`.github/workflows/macos-tauri.yml`), producing `.app` / `.dmg` for both Apple Silicon and Intel.
-
-To build locally on a Mac:
-
-```bash
-cd app/GpcTauri
-npm install
-node sync-frontend.mjs        # assemble the frontend from the repo's source files
-npx tauri build               # or: npx tauri build --target x86_64-apple-darwin
-```
-
-The native C++ core (`cpp/gpcpp`) is compiled by `src-tauri/build.rs` with Clang and linked into the Rust host automatically.
-
 ---
 
 ## Directory Structure
@@ -307,17 +282,12 @@ GPC软件/GPC Templates/
 ├── LICENSE                 GPL-3.0
 ├── README.md / README.en.md / RELEASE_NOTES.md
 ├── ats_logo.png / ats.ico
-├── .github/workflows/      GitHub Actions (macOS Tauri build)
 ├── app/
 │   ├── build.ps1           one-click EXE build (Windows)
-│   ├── GpcWorkstation/     WPF host (C#)
-│   │   ├── MainWindow.xaml(.cs)   WebView2 host + message bridge
-│   │   ├── Native.cs              resource unpack + P/Invoke
-│   │   └── GpcWorkstation.csproj  embedded-resource declaration
-│   └── GpcTauri/           Tauri host (Rust) for macOS
-│       ├── src-tauri/             Rust bridge + FFI to gpcpp + build.rs
-│       ├── src/                   frontend (tauri-shim.js; generated at build)
-│       └── sync-frontend.mjs      assembles the frontend from repo sources
+│   └── GpcWorkstation/     WPF host (C#)
+│       ├── MainWindow.xaml(.cs)   WebView2 host + message bridge
+│       ├── Native.cs              resource unpack + P/Invoke
+│       └── GpcWorkstation.csproj  embedded-resource declaration
 ├── cpp/gpcpp/              native C++ core
 │   ├── build.ps1
 │   ├── src/ · include/ · cli/ · tests/
@@ -330,9 +300,8 @@ GPC软件/GPC Templates/
 
 ## Known Limitations
 
-- **Windows**: the WPF + WebView2 host is Windows-only. The UI layer and native core are reused as-is.
-- **macOS**: supported via the **Tauri** host (`app/GpcTauri`), built in CI. The macOS build is **not yet code-signed / notarized** (requires an Apple Developer ID certificate); until then, first launch needs right-click → Open.
-- **WebView2 runtime required** (Windows): the EXE does not bundle it; it cannot start without it.
+- **Windows only**: the WPF + WebView2 host is Windows-only. The UI layer and native core are reused as-is; cross-platform would require replacing the host (e.g. Tauri / Electron / .NET MAUI).
+- **WebView2 runtime required**: the EXE does not bundle it; it cannot start without it.
 - The browser-side WASM build (`web/wasm/`) is currently only used for cross-checking and has not been released as a standalone product.
 
 ---

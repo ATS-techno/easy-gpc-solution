@@ -7,7 +7,7 @@
 从标准品建立校准曲线，到样品分子量分布计算、叠加对比与报告生成，一站式完成。
 
 ![version](https://img.shields.io/badge/version-v1.2.0-blue)
-![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-lightgrey)
+![platform](https://img.shields.io/badge/platform-Windows%2010%2F11-lightgrey)
 ![license](https://img.shields.io/badge/license-GPL--3.0-green)
 
 ---
@@ -223,7 +223,6 @@ PNG 为画布原始分辨率（1160×928），与窗口中显示的缩放尺寸�
 
 - **界面是网页**：整个 UI 由 HTML/CSS/JS 构成，在 EXE 窗口内的 WebView2（Edge Chromium 内核）中渲染；按 F12 可开开发者工具。
 - **计算在原生层**：算法与数据库都在 C++ 核心 `gpcpp.dll` 内，JS 通过消息桥调用（`engine` / `db` / `state` / `print` / `info`）。
-- **macOS 版**：通过 **Tauri** 宿主（`app/GpcTauri`，Rust + WKWebView）复用同一套 HTML UI 与同一个 C++ 核心，在 GitHub Actions 上为 macOS 构建；Rust 宿主用 Tauri IPC 暴露同样的桥命令。
 - **程序文件在安装目录**：安装版把 UI（`web\`）与原生核心（`bin\gpcpp.dll`）铺在 EXE 旁边，运行时直接从安装目录读取；绿色版单 EXE 则回退到把内嵌资源解包到 `%LOCALAPPDATA%\GPCWorkstation\`。
 - **用户数据在 %LOCALAPPDATA%**：数据库 `gpc.db`、自动备份 `backups\`、WebView2 配置 `webview\` 始终存于 `%LOCALAPPDATA%\GPCWorkstation\`，升级 / 卸载不受影响。
 
@@ -302,9 +301,8 @@ GPC软件/GPC Templates/
 
 ## 已知限制
 
-- **Windows**：WPF + WebView2 宿主是 Windows 专属；界面层与原生核心可原样复用。
-- **macOS**：已通过 **Tauri** 宿主（`app/GpcTauri`）支持，在 GitHub Actions 上构建。macOS 版**尚未签名 / 公证**（需苹果 Developer ID 证书）；在此之前首次打开需右键 → 打开。
-- **需要 WebView2 运行时**（Windows）：EXE 不打包该运行时；缺失时无法启动。
+- **仅支持 Windows**：WPF + WebView2 宿主是 Windows 专属。界面层与原生核心可原样复用，跨平台需替换宿主（如 Tauri / Electron / .NET MAUI）。
+- **需要 WebView2 运行时**：EXE 不打包该运行时；缺失时无法启动。
 - 浏览器端 WASM 版本（`web/wasm/`）目前仅用于交叉校验，尚未作为独立产品发布。
 
 ---
