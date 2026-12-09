@@ -8,12 +8,12 @@
 ;    3. creates Start Menu / optional desktop shortcuts and an uninstaller
 ;
 ;  Build:  ISCC.exe installer.iss
-;  Output: dist\EasyGPC_Solution_Setup_v1.2.0.exe
+;  Output: dist\EasyGPC_Solution_Setup_v1.3.0.exe
 ; ============================================================================
 
 #define AppName        "Easy GPC Solution"
 #define AppShortName   "Easy GPC Solution"
-#define AppVersion     "1.2.0"
+#define AppVersion     "1.3.0"
 #define AppPublisher   "ATS"
 #define AppExe         "EasyGPC_Solution.exe"
 #define AppId          "{{8E3D5C41-9B27-4F6A-A5D8-3C1E7B904A2F}"
